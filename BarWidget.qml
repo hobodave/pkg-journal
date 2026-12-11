@@ -9,7 +9,7 @@ import "Model.js" as Model
 
 BarWidget {
   id: root
-  moduleName: "davida.pkg-journal"
+  moduleName: "hobodave.pkg-journal"
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight

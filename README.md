@@ -1,4 +1,4 @@
-# Package Journal (`davida.pkg-journal`)
+# Package Journal (`hobodave.pkg-journal`)
 
 An Omarchy shell plugin, background usage tracker, and TUI that keeps a journal of when you actually run your installed apps — paired with 90-day `pacman` upgrade churn — so you can spot forgotten, update-heavy packages without guessing.
 
@@ -15,7 +15,7 @@ omarchy plugin add https://github.com/hobodave/pkg-journal.git --enable
 2. Enable the background usage tracker (`pkg-journald.service`), CLI symlink, and bash hook — either by clicking **Enable tracker** inside the bar popup, or from a terminal:
 
 ```bash
-~/.config/omarchy/plugins/davida.pkg-journal/scripts/install
+~/.config/omarchy/plugins/hobodave.pkg-journal/scripts/install
 ```
 
 ## Bar Widget
@@ -25,7 +25,7 @@ omarchy plugin add https://github.com/hobodave/pkg-journal.git --enable
 - **Right-click:** refreshes immediately.
 - **Middle-click:** opens the interactive TUI in a terminal via `omarchy-launch-tui`.
 
-Configurable via `omarchy bar set davida.pkg-journal <key> <value>` or Omarchy's bar settings:
+Configurable via `omarchy bar set hobodave.pkg-journal <key> <value>` or Omarchy's bar settings:
 
 | Setting | Default | Description |
 |---|---|---|
@@ -60,6 +60,6 @@ Kernel, header, firmware, and library packages without user-facing binaries or `
 ## Uninstall
 
 ```bash
-~/.config/omarchy/plugins/davida.pkg-journal/scripts/uninstall
-omarchy plugin remove davida.pkg-journal
+~/.config/omarchy/plugins/hobodave.pkg-journal/scripts/uninstall
+omarchy plugin remove hobodave.pkg-journal
 ```
