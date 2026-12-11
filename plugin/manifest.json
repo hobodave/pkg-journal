@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "davida.pkg-journal",
+  "name": "Package Journal",
+  "version": "0.1.0",
+  "author": "David Abdemoulaie",
+  "license": "MIT",
+  "description": "Tracks app usage and pacman update churn to surface unused packages",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Package Journal",
+    "description": "Compact indicator and popup showing unused, update-heavy packages from pkg-journal",
+    "category": "System",
+    "aliases": [
+      "pkg-journal",
+      "packages",
+      "unused"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "staleDays": 30,
+      "minSizeMb": 10,
+      "alertCount": 5,
+      "refreshIntervalMin": 15,
+      "showCount": true
+    },
+    "schema": [
+      {
+        "key": "staleDays",
+        "type": "integer",
+        "label": "Consider an app stale after (days)",
+        "min": 7,
+        "max": 365,
+        "step": 1,
+        "defaultValue": 30
+      },
+      {
+        "key": "minSizeMb",
+        "type": "integer",
+        "label": "Minimum package size to highlight (MiB)",
+        "min": 0,
+        "max": 500,
+        "step": 5,
+        "defaultValue": 10
+      },
+      {
+        "key": "alertCount",
+        "type": "integer",
+        "label": "Highlight icon when stale apps reach",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "defaultValue": 5
+      },
+      {
+        "key": "refreshIntervalMin",
+        "type": "integer",
+        "label": "Refresh interval (minutes)",
+        "min": 1,
+        "max": 240,
+        "step": 1,
+        "defaultValue": 15
+      },
+      {
+        "key": "showCount",
+        "type": "boolean",
+        "label": "Show stale count beside bar icon",
+        "defaultValue": true
+      }
+    ]
+  }
+}

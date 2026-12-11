@@ -1,0 +1,15 @@
+[Unit]
+Description=Package usage journal daemon (Hyprland + bash spool + /proc)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/pkg-journal daemon --proc-interval 30 --spool-interval 3
+Restart=on-failure
+RestartSec=5
+Nice=15
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=graphical-session.target

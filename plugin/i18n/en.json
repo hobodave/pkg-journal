@@ -1,0 +1,43 @@
+{
+  "title": "Package Journal",
+  "tooltip.loading": "Package Journal — loading usage data",
+  "tooltip.error": "Package Journal — %1",
+  "tooltip.stale": "Package Journal — %1 (%2)",
+  "tooltip.tracking": "Package Journal — %1, %2",
+  "meta.tracking": "%1 · %2",
+  "meta.days": {
+    "one": "Tracking %1 day",
+    "other": "Tracking %1 days"
+  },
+  "meta.apps": {
+    "one": "%1 app",
+    "other": "%1 apps"
+  },
+  "stat.active": "Active",
+  "stat.stale": "Stale",
+  "stat.unseen": "Unseen",
+  "stat.churn90": "90d churn",
+  "section.candidates": "TOP REVIEW CANDIDATES",
+  "empty.candidates": "No stale or heavy unused packages right now.",
+  "empty.loading": "Reading package usage journal…",
+  "row.meta.upgrades": "%1 · %2",
+  "row.upgrades": {
+    "one": "%1 upd/90d",
+    "other": "%1 upd/90d"
+  },
+  "row.noUpgrades": "no recent upd",
+  "row.unseen": "unseen",
+  "action.openTui": "Open TUI",
+  "action.refresh": "Refresh",
+  "action.refreshing": "Refreshing…",
+  "count.stale": {
+    "one": "%1 stale app",
+    "other": "%1 stale apps"
+  },
+  "count.unseenHeavy": {
+    "one": "%1 heavy unseen app",
+    "other": "%1 heavy unseen apps"
+  },
+  "error.parse": "Could not read pkg-journal summary",
+  "error.helper": "pkg-journal summary failed"
+}
