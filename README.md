@@ -2,6 +2,8 @@
 
 An Omarchy shell plugin, background usage tracker, and TUI that keeps a journal of when you actually run your installed apps — paired with 90-day `pacman` upgrade churn — so you can spot forgotten, update-heavy packages without guessing.
 
+![Package Journal preview](preview.png)
+
 `pkg-journal` **never** uninstalls anything automatically.
 
 ## Install on Omarchy
@@ -56,6 +58,16 @@ Omarchy mounts `/` with `noatime`, so filesystem access times don't reflect bina
 3. **Periodic `/proc` sweep (every 30s)** — resolves running binaries and Electron/Node/Python scripts back to owning packages, deduplicated per package so multi-process apps count as one session per launch.
 
 Kernel, header, firmware, and library packages without user-facing binaries or `.desktop` entries are automatically excluded from app review lists (and remain visible under the `All` tab or with `--include-system`).
+
+## Dependencies
+
+Uses only tools already shipped with Omarchy (no external Python packages or `sudo` required):
+
+- `python3` (standard library only: `sqlite3`, `curses`, `socket`)
+- `pacman` (read-only queries and `/var/log/pacman.log`)
+- `systemd` (`systemctl --user` for `pkg-journald.service`)
+- `hyprctl` (Hyprland IPC window tracking)
+- `wl-copy` (optional, for copying the suggested `pacman -Rns` command from the TUI)
 
 ## Uninstall
 

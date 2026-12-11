@@ -191,11 +191,12 @@ console.log("UI_SAFETY_OK");
     def test_qml_uses_plaintext_everywhere(self) -> None:
         import re
 
-        bar_qml = (ROOT / "BarWidget.qml").read_text(encoding="utf-8")
-        self.assertIsNone(
-            re.search(r"(?<![A-Za-z0-9_])Text\s*\{", bar_qml),
-            "Use PlainText instead of raw Text in BarWidget.qml",
-        )
+        for fname in ("BarWidget.qml", "PopupBody.qml"):
+            qml_src = (ROOT / fname).read_text(encoding="utf-8")
+            self.assertIsNone(
+                re.search(r"(?<![A-Za-z0-9_])Text\s*\{", qml_src),
+                f"Use PlainText instead of raw Text in {fname}",
+            )
         plain_qml = (ROOT / "PlainText.qml").read_text(encoding="utf-8")
         self.assertIn("textFormat: Text.PlainText", plain_qml)
 

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
@@ -171,248 +170,23 @@ BarWidget {
     owner: root
     open: root.popupOpen
     contentWidth: popup.fittedContentWidth(Style.space(340))
-    contentHeight: popup.fittedContentHeight(column.implicitHeight, Style.space(480))
+    contentHeight: popup.fittedContentHeight(popupBody.implicitHeight, Style.space(480))
 
-    Column {
-      id: column
+    PopupBody {
+      id: popupBody
       width: parent.width
-      spacing: Style.space(10)
-
-      // Header
-      RowLayout {
-        width: parent.width
-        spacing: Style.space(8)
-
-        PlainText {
-          text: "\u{F03D6}"
-          color: root.isAlert ? root.popupUrgent : root.popupText
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.heading
-          Layout.alignment: Qt.AlignVCenter
-        }
-
-        Column {
-          Layout.fillWidth: true
-          spacing: Style.space(1)
-
-          PlainText {
-            width: parent.width
-            text: strings.t("title")
-            color: root.popupText
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.subtitle
-            font.bold: true
-            elide: Text.ElideRight
-          }
-
-          PlainText {
-            width: parent.width
-            text: root.effectiveSummary
-              ? strings.t("meta.tracking")
-                  .arg(strings.tn("meta.days", root.effectiveSummary.trackingDays).arg(Commons.I18n.formatNumber(root.effectiveSummary.trackingDays)))
-                  .arg(strings.tn("meta.apps", root.effectiveSummary.totalApps).arg(Commons.I18n.formatNumber(root.effectiveSummary.totalApps)))
-              : strings.t("empty.loading")
-            color: root.popupDim
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-            elide: Text.ElideRight
-          }
-        }
-      }
-
-      // Error banner if any
-      PlainText {
-        visible: root.lastError !== ""
-        width: parent.width
-        text: root.lastError
-        color: root.popupUrgent
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.caption
-        wrapMode: Text.WordWrap
-      }
-
-      // First-run notice if the background tracker daemon isn't enabled yet
-      RowLayout {
-        visible: root.effectiveSummary !== null && !root.effectiveSummary.daemonActive && root.lastError === ""
-        width: parent.width
-        spacing: Style.space(8)
-
-        PlainText {
-          Layout.fillWidth: true
-          text: strings.t("daemon.inactive")
-          color: root.popupDim
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
-          wrapMode: Text.WordWrap
-        }
-
-        Button {
-          text: strings.t("action.setupTracker")
-          bordered: true
-          foreground: root.popupText
-          fontFamily: root.fontFamily
-          fontSize: Style.font.caption
-          onClicked: root.runSetup()
-        }
-      }
-
-      // Summary metrics row
-      RowLayout {
-        visible: root.effectiveSummary !== null
-        width: parent.width
-        spacing: Style.space(8)
-
-        StatCell {
-          Layout.fillWidth: true
-          label: strings.t("stat.active")
-          value: root.effectiveSummary ? Commons.I18n.formatNumber(root.effectiveSummary.activeCount) : "0"
-        }
-        StatCell {
-          Layout.fillWidth: true
-          label: strings.t("stat.stale")
-          value: root.effectiveSummary ? Commons.I18n.formatNumber(root.effectiveSummary.staleCount) : "0"
-          urgent: root.isAlert
-        }
-        StatCell {
-          Layout.fillWidth: true
-          label: strings.t("stat.unseen")
-          value: root.effectiveSummary ? Commons.I18n.formatNumber(root.effectiveSummary.unseenCount) : "0"
-        }
-        StatCell {
-          Layout.fillWidth: true
-          label: strings.t("stat.churn90")
-          value: root.effectiveSummary ? root.effectiveSummary.candidateChurnSizeText : "0 B"
-        }
-      }
-
-      PanelSeparator {
-        foreground: root.popupText
-      }
-
-      // Candidates section
-      Column {
-        width: parent.width
-        spacing: Style.space(6)
-
-        PanelSectionHeader {
-          text: strings.t("section.candidates")
-          foreground: root.popupText
-          fontFamily: root.fontFamily
-        }
-
-        PlainText {
-          visible: root.effectiveSummary !== null && root.effectiveSummary.items.length === 0
-          width: parent.width
-          text: strings.t("empty.candidates")
-          color: root.popupDim
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.bodySmall
-          wrapMode: Text.WordWrap
-        }
-
-        Repeater {
-          model: root.effectiveSummary ? root.effectiveSummary.items : []
-
-          RowLayout {
-            required property var modelData
-            width: column.width
-            spacing: Style.space(8)
-
-            Column {
-              Layout.fillWidth: true
-              spacing: Style.space(1)
-
-              PlainText {
-                width: parent.width
-                text: modelData.name
-                color: root.popupText
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.bodySmall
-                font.bold: modelData.status === "stale"
-                elide: Text.ElideRight
-              }
-
-              PlainText {
-                width: parent.width
-                text: strings.t("row.meta.upgrades")
-                  .arg(modelData.sizeText)
-                  .arg(modelData.upgrades90d > 0
-                    ? strings.tn("row.upgrades", modelData.upgrades90d).arg(Commons.I18n.formatNumber(modelData.upgrades90d))
-                    : strings.t("row.noUpgrades"))
-                color: root.popupDim
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
-                elide: Text.ElideRight
-              }
-            }
-
-            PlainText {
-              text: modelData.lastSeenText === "unseen" ? strings.t("row.unseen") : modelData.lastSeenText
-              color: modelData.status === "stale" ? root.popupUrgent : root.popupDim
-              font.family: root.fontFamily
-              font.pixelSize: Style.font.caption
-              Layout.alignment: Qt.AlignVCenter
-            }
-          }
-        }
-      }
-
-      PanelSeparator {
-        foreground: root.popupText
-      }
-
-      // Actions
-      RowLayout {
-        width: parent.width
-        spacing: Style.space(6)
-
-        Button {
-          Layout.fillWidth: true
-          text: strings.t("action.openTui")
-          bordered: true
-          foreground: root.popupText
-          fontFamily: root.fontFamily
-          fontSize: Style.font.bodySmall
-          onClicked: root.openTui()
-        }
-
-        Button {
-          Layout.fillWidth: true
-          text: root.refreshing ? strings.t("action.refreshing") : strings.t("action.refresh")
-          enabled: !root.refreshing
-          opacity: enabled ? 1.0 : 0.5
-          bordered: true
-          foreground: root.popupText
-          fontFamily: root.fontFamily
-          fontSize: Style.font.bodySmall
-          onClicked: root.refresh()
-        }
-      }
-    }
-  }
-
-  component StatCell: Column {
-    property string label: ""
-    property string value: ""
-    property bool urgent: false
-    spacing: Style.space(1)
-
-    PlainText {
-      width: parent.width
-      text: parent.value
-      color: parent.urgent ? root.popupUrgent : root.popupText
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.body
-      font.bold: true
-      elide: Text.ElideRight
-    }
-    PlainText {
-      width: parent.width
-      text: parent.label
-      color: root.popupDim
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
-      elide: Text.ElideRight
+      strings: strings
+      summary: root.effectiveSummary
+      lastError: root.lastError
+      isAlert: root.isAlert
+      refreshing: root.refreshing
+      popupText: root.popupText
+      popupDim: root.popupDim
+      popupUrgent: root.popupUrgent
+      fontFamily: root.fontFamily
+      onOpenTuiRequested: root.openTui()
+      onRefreshRequested: root.refresh()
+      onSetupTrackerRequested: root.runSetup()
     }
   }
 }
