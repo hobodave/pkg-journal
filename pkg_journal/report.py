@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import subprocess
 import time
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -190,6 +191,18 @@ def build_report(
     return records, meta_info
 
 
+def _is_daemon_active() -> bool:
+    try:
+        proc = subprocess.run(
+            ["systemctl", "--user", "is-active", "--quiet", "pkg-journald.service"],
+            timeout=2,
+            check=False,
+        )
+        return proc.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def summarize_for_plugin(
     db: JournalDB | None = None,
     stale_days: int = 30,
@@ -247,6 +260,7 @@ def summarize_for_plugin(
 
     return {
         "now": meta["now"],
+        "daemonActive": _is_daemon_active(),
         "trackingSince": meta["trackingSince"],
         "trackingDays": int(math.floor(tracking_days)),
         "staleDays": stale_days,

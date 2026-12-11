@@ -1,0 +1,18 @@
+#!/bin/bash
+# Disable the pkg-journal background tracker and remove its CLI/systemd/bashrc wiring.
+set -euo pipefail
+
+systemctl --user disable --now pkg-journald.service 2>/dev/null || true
+rm -f "$HOME/.config/systemd/user/pkg-journald.service"
+systemctl --user daemon-reload 2>/dev/null || true
+
+rm -f "$HOME/.local/bin/pkg-journal"
+
+if [[ -f "$HOME/.bashrc" ]]; then
+  tmp="$(mktemp)"
+  grep -v 'pkg-journal' "$HOME/.bashrc" > "$tmp" || true
+  mv "$tmp" "$HOME/.bashrc"
+fi
+
+echo "Disabled pkg-journal daemon, CLI symlink, and bash hook."
+echo "Usage database left intact at: ${XDG_DATA_HOME:-$HOME/.local/share}/pkg-journal/journal.db"

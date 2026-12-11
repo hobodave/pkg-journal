@@ -55,6 +55,7 @@ function parseSummary(rawText) {
   }
 
   return {
+    daemonActive: parsed.daemonActive !== false,
     trackingDays: clampInt(parsed.trackingDays, 0, 0, 36500),
     staleDays: clampInt(parsed.staleDays, 30, 1, 3650),
     mature: parsed.mature === true,

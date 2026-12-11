@@ -30,6 +30,8 @@
   "action.openTui": "Open TUI",
   "action.refresh": "Refresh",
   "action.refreshing": "Refreshing…",
+  "action.setupTracker": "Enable tracker",
+  "daemon.inactive": "Usage tracker daemon isn't running yet.",
   "count.stale": {
     "one": "%1 stale app",
     "other": "%1 stale apps"

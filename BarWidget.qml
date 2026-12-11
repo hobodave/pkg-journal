@@ -23,8 +23,9 @@ BarWidget {
   property int previewStaleCount: -1
   property bool previewAlert: false
 
-  readonly property string homeDir: Quickshell.env("HOME")
-  readonly property string cliPath: homeDir + "/.local/bin/pkg-journal"
+  readonly property string pluginDir: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "").replace(/\/$/, "")
+  readonly property string cliPath: pluginDir + "/bin/pkg-journal"
+  readonly property string installScriptPath: pluginDir + "/scripts/install"
   readonly property int staleDays: Model.clampInt(setting("staleDays", 30), 30, 7, 365)
   readonly property int minSizeMb: Model.clampInt(setting("minSizeMb", 10), 10, 0, 500)
   readonly property int alertCount: Model.clampInt(setting("alertCount", 5), 5, 1, 100)
@@ -39,6 +40,7 @@ BarWidget {
   readonly property var effectiveSummary: {
     if (previewStaleCount >= 0) {
       var base = summary ? summary : {
+        daemonActive: true,
         trackingDays: 42,
         staleDays: staleDays,
         mature: true,
@@ -97,6 +99,12 @@ BarWidget {
   function openTui() {
     close()
     Quickshell.execDetached(["omarchy-launch-tui", "--title=pkg-journal", cliPath, "tui"])
+  }
+
+  function runSetup() {
+    close()
+    var cmd = "'" + installScriptPath.replace(/'/g, "'\\''") + "'"
+    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", cmd])
   }
 
   Commons.Translations {
@@ -221,6 +229,31 @@ BarWidget {
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
         wrapMode: Text.WordWrap
+      }
+
+      // First-run notice if the background tracker daemon isn't enabled yet
+      RowLayout {
+        visible: root.effectiveSummary !== null && !root.effectiveSummary.daemonActive && root.lastError === ""
+        width: parent.width
+        spacing: Style.space(8)
+
+        PlainText {
+          Layout.fillWidth: true
+          text: strings.t("daemon.inactive")
+          color: root.popupDim
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.caption
+          wrapMode: Text.WordWrap
+        }
+
+        Button {
+          text: strings.t("action.setupTracker")
+          bordered: true
+          foreground: root.popupText
+          fontFamily: root.fontFamily
+          fontSize: Style.font.caption
+          onClicked: root.runSetup()
+        }
       }
 
       // Summary metrics row

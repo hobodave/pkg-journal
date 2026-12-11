@@ -1,0 +1,34 @@
+#!/bin/bash
+# Enable the pkg-journal background tracker, CLI symlink, and bash hook on Omarchy.
+set -euo pipefail
+
+PLUGIN_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+LOCAL_BIN="$HOME/.local/bin"
+SYSTEMD_USER="$HOME/.config/systemd/user"
+BASHRC="$HOME/.bashrc"
+HOOK_LINE="[[ -r \"$PLUGIN_DIR/shell/bash-hook.sh\" ]] && source \"$PLUGIN_DIR/shell/bash-hook.sh\""
+
+mkdir -p "$LOCAL_BIN" "$SYSTEMD_USER"
+
+ln -sf "$PLUGIN_DIR/bin/pkg-journal" "$LOCAL_BIN/pkg-journal"
+echo "Linked CLI: $LOCAL_BIN/pkg-journal"
+
+ln -sf "$PLUGIN_DIR/systemd/pkg-journald.service" "$SYSTEMD_USER/pkg-journald.service"
+systemctl --user daemon-reload
+systemctl --user enable --now pkg-journald.service
+echo "Enabled systemd user daemon: pkg-journald.service"
+
+if [[ -f "$BASHRC" ]]; then
+  if ! grep -Fq "shell/bash-hook.sh" "$BASHRC"; then
+    printf '\n# Record interactive shell commands for pkg-journal (zero-fork spool write)\n%s\n' "$HOOK_LINE" >> "$BASHRC"
+    echo "Added bash hook to $BASHRC (active in new terminals)"
+  else
+    echo "Bash hook already present in $BASHRC"
+  fi
+else
+  printf '# Record interactive shell commands for pkg-journal (zero-fork spool write)\n%s\n' "$HOOK_LINE" > "$BASHRC"
+  echo "Created $BASHRC with pkg-journal bash hook"
+fi
+
+echo
+"$LOCAL_BIN/pkg-journal" status

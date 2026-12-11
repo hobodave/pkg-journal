@@ -1,27 +1,65 @@
-# pkg-journal
+# Package Journal (`davida.pkg-journal`)
 
-Lightweight application & package usage journal for Arch Linux / Omarchy.
+An Omarchy shell plugin, background usage tracker, and TUI that keeps a journal of when you actually run your installed apps — paired with 90-day `pacman` upgrade churn — so you can spot forgotten, update-heavy packages without guessing.
 
-Tracks when explicitly installed packages are actually used (CLI binaries and GUI apps) and pairs that with `pacman` installed size and 90-day upgrade churn from `/var/log/pacman.log` so you can make informed cleanup decisions without guessing.
+`pkg-journal` **never** uninstalls anything automatically.
 
-`pkg-journal` **never** uninstalls packages automatically.
+## Install on Omarchy
 
-## Architecture
+1. Add and enable the bar widget:
 
-1. **Background tracker (`pkg-journald.service`)** — zero-root `systemd --user` service combining:
-   - **Bash hook** (`shell/bash-hook.sh`) — zero-fork `PROMPT_COMMAND` hook writing command lines to `$XDG_RUNTIME_DIR/pkg-journal.spool`.
-   - **Hyprland IPC** — listens on `.socket2.sock` for `openwindow` events and resolves `StartupWMClass` + PID executable.
-   - **Periodic `/proc` sweep** (every 30s) — deduplicated per package so multi-process Electron/Chromium apps count as 1 session per launch and still keep `last_seen` updated while running.
-2. **SQLite journal** — stored at `~/.local/share/pkg-journal/journal.db`.
-3. **CLI & TUI (`~/.local/bin/pkg-journal`)**:
-   - `pkg-journal` / `pkg-journal tui` — interactive curses browser with tabs (`Stale/Unseen`, `Heavy Churn`, `All`, `Active`, `Pinned`), sorting, search (`/`), pinning (`p`), marking (`m`), and read-only `pacman -Rns` command preview/copy (`c`).
-   - `pkg-journal heavy [--unseen-only]` — apps ranked by 90-day update churn (`size × upgrades`).
-   - `pkg-journal stale [--days 30] [--min-size-mb 10]` — stale / unseen apps.
-   - `pkg-journal active` — recently observed apps.
-   - `pkg-journal info <pkg>` — full usage, churn, owned binaries, and reverse dependency details.
-   - `pkg-journal pin <pkg> [reason]` / `pkg-journal unpin <pkg>` — exclude packages from stale warnings.
-   - `pkg-journal status` — check daemon state and database stats.
-4. **Omarchy shell plugin (`davida.pkg-journal`)** — symlinked into `~/.config/omarchy/plugins/davida.pkg-journal`:
-   - Compact bar icon (`󰏖`), showing a stale count and urgent highlight when stale apps cross the threshold.
-   - Left-click opens the `PopupCard` with tracking stats, top review candidates, **Open TUI**, and **Refresh**.
-   - Right-click refreshes; middle-click opens the TUI directly.
+```bash
+omarchy plugin add https://github.com/hobodave/pkg-journal.git --enable
+```
+
+2. Enable the background usage tracker (`pkg-journald.service`), CLI symlink, and bash hook — either by clicking **Enable tracker** inside the bar popup, or from a terminal:
+
+```bash
+~/.config/omarchy/plugins/davida.pkg-journal/scripts/install
+```
+
+## Bar Widget
+
+- Displays a compact package icon (`󰏖`) in the Omarchy bar, showing a stale count and urgent accent when stale apps cross your configured threshold.
+- **Left-click:** opens the popup card with tracking summary, 90-day churn, top review candidates, **Open TUI**, and **Refresh**.
+- **Right-click:** refreshes immediately.
+- **Middle-click:** opens the interactive TUI in a terminal via `omarchy-launch-tui`.
+
+Configurable via `omarchy bar set davida.pkg-journal <key> <value>` or Omarchy's bar settings:
+
+| Setting | Default | Description |
+|---|---|---|
+| `staleDays` | `30` | Days without use before an app is marked stale |
+| `minSizeMb` | `10` | Minimum installed size (MiB) to highlight in the popup |
+| `alertCount` | `5` | Stale app count that highlights the bar icon |
+| `refreshIntervalMin` | `15` | Background refresh interval for the widget |
+| `showCount` | `true` | Show stale count beside the bar icon |
+
+## CLI & TUI
+
+Run `pkg-journal` in any terminal (or click **Open TUI** in the popup):
+
+- `pkg-journal` / `pkg-journal tui` — interactive browser with tabs (`Stale/Unseen`, `Heavy Churn`, `All`, `Active`, `Pinned`), sorting (`s`), search (`/`), pinning (`p`), marking (`m`), and read-only `sudo pacman -Rns ...` command copy (`c`).
+- `pkg-journal heavy [--unseen-only]` — apps ranked by 90-day update churn (`size × upgrades`).
+- `pkg-journal stale [--days 30] [--min-size-mb 10]` — stale and unseen apps.
+- `pkg-journal active` — recently observed apps.
+- `pkg-journal info <pkg>` — usage, churn, owned binaries, and reverse dependencies.
+- `pkg-journal pin <pkg> [reason]` / `pkg-journal unpin <pkg>` — keep packages out of stale warnings.
+- `pkg-journal status` — daemon status and journal stats.
+
+## How Tracking Works
+
+Omarchy mounts `/` with `noatime`, so filesystem access times don't reflect binary usage. Instead, `pkg-journald.service` runs entirely in user space (no `sudo`) and combines three signals into `~/.local/share/pkg-journal/journal.db`:
+
+1. **Bash hook** (`shell/bash-hook.sh`) — zero-fork `PROMPT_COMMAND` hook writing command lines to `$XDG_RUNTIME_DIR/pkg-journal.spool`.
+2. **Hyprland IPC** — listens to `.socket2.sock` `openwindow` events and maps `StartupWMClass` + window PIDs to owning packages.
+3. **Periodic `/proc` sweep (every 30s)** — resolves running binaries and Electron/Node/Python scripts back to owning packages, deduplicated per package so multi-process apps count as one session per launch.
+
+Kernel, header, firmware, and library packages without user-facing binaries or `.desktop` entries are automatically excluded from app review lists (and remain visible under the `All` tab or with `--include-system`).
+
+## Uninstall
+
+```bash
+~/.config/omarchy/plugins/davida.pkg-journal/scripts/uninstall
+omarchy plugin remove davida.pkg-journal
+```

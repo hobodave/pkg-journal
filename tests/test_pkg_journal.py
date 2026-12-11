@@ -112,7 +112,7 @@ class TestPluginUiSafety(unittest.TestCase):
         if not node:
             self.skipTest("node not installed")
 
-        model_src = (ROOT / "plugin" / "Model.js").read_text(encoding="utf-8")
+        model_src = (ROOT / "Model.js").read_text(encoding="utf-8")
         # Strip QML `.pragma library` directive for node evaluation.
         js_body = model_src.replace(".pragma library", "")
         harness = js_body + r"""
@@ -191,12 +191,12 @@ console.log("UI_SAFETY_OK");
     def test_qml_uses_plaintext_everywhere(self) -> None:
         import re
 
-        bar_qml = (ROOT / "plugin" / "BarWidget.qml").read_text(encoding="utf-8")
+        bar_qml = (ROOT / "BarWidget.qml").read_text(encoding="utf-8")
         self.assertIsNone(
             re.search(r"(?<![A-Za-z0-9_])Text\s*\{", bar_qml),
             "Use PlainText instead of raw Text in BarWidget.qml",
         )
-        plain_qml = (ROOT / "plugin" / "PlainText.qml").read_text(encoding="utf-8")
+        plain_qml = (ROOT / "PlainText.qml").read_text(encoding="utf-8")
         self.assertIn("textFormat: Text.PlainText", plain_qml)
 
 
